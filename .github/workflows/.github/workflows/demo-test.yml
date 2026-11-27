@@ -1,0 +1,42 @@
+name: Демо-тесты на Mac
+
+on:
+  push:
+    branches: [ "main", "master" ] # Сработает при пуше в главную ветку
+  workflow_dispatch: # Позволит запускать вручную кнопкой
+
+# Даем права на публикацию отчетов
+permissions:
+  checks: write
+  pull-requests: write
+
+jobs:
+  test-job:
+    # Указываем, что задача должна идти на ваш Mac
+    runs-on: self-hosted
+
+    steps:
+      - name: 1. Имитация запуска тестов
+        run: |
+          echo "Начинаем выполнение тестов на Mac..."
+          mkdir -p test-results
+          
+          # Создаем XML файл с результатами (как будто его создала программа тестирования)
+          echo '<?xml version="1.0" encoding="UTF-8"?>' > test-results/results.xml
+          echo '<testsuites>' >> test-results/results.xml
+          echo '  <testsuite name="Проверка Mac-Раннера" tests="3" failures="1">' >> test-results/results.xml
+          echo '    <testcase name="Тест 1: Проверка работы системы" classname="MacTest" time="0.1"/>' >> test-results/results.xml
+          echo '    <testcase name="Тест 2: Загрузка файлов" classname="MacTest" time="0.2"/>' >> test-results/results.xml
+          echo '    <testcase name="Тест 3: Ошибка интеграции" classname="MacTest" time="0.1">' >> test-results/results.xml
+          echo '      <failure message="Ошибка: Сервер не отвечает. (Это фейковая ошибка для демо)" />' >> test-results/results.xml
+          echo '    </testcase>' >> test-results/results.xml
+          echo '  </testsuite>' >> test-results/results.xml
+          echo '</testsuites>' >> test-results/results.xml
+          
+          echo "Тесты завершены!"
+
+      - name: 2. Публикация результатов в GitHub
+        uses: EnricoMi/publish-unit-test-result-action/macos@v2
+        if: (!cancelled()) # Выполнится, даже если тесты "упали"
+        with:
+          files: test-results/**/*.xml

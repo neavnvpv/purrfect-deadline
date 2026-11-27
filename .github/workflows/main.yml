@@ -1,0 +1,19 @@
+name: Test Local Mac Runner
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: self-hosted 
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Check macOS version
+      run: sw_vers
+      
+    - name: Say Hello
+      run: echo "Привет от локального Mac агента!"

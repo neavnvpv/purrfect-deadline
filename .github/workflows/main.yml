@@ -1,19 +1,40 @@
-name: Test Local Mac Runner
+name: CI with Test Reports
 
 on:
   push:
+    branches: [ "main" ]
+  pull_request:
     branches: [ "main" ]
 
 jobs:
   build:
     runs-on: self-hosted 
 
+    # Важно: даем права на запись для проверок и PR
+    permissions:
+      checks: write
+      pull-requests: write
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       
-    - name: Check macOS version
-      run: sw_vers
+    - name: Run tests
+      # Здесь ваша команда запуска тестов.
+      # Например: npm test, mvn test, dotnet test и т.д.
+      # Убедитесь, что тесты генерируют отчеты (например, JUnit XML).
+      run: | 
+        echo "Запуск тестов..."
+        # Пример для Node.js: npm test -- --reporters=jest-junit
+        # Или просто заглушка для проверки:
+        mkdir -p test-results
+        echo '<testsuites><testsuite name="suite1"><testcase name="test1"/></testsuite></testsuites>' > test-results/results.xml
       
-    - name: Say Hello
-      run: echo "Привет от локального Mac агента!"
+    - name: Publish Test Results
+      uses: EnricoMi/publish-unit-test-result-action/macos@v2
+      if: (!cancelled()) # Запустится, даже если предыдущий шаг с тестами упал
+      with:
+        files: |
+          test-results/**/*.xml
+          test-results/**/*.trx
+          test-results/**/*.json
